@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoBank - Masa Depan Bank Sampah</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+        colors: { brand: { 50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981', 600: '#059669', 900: '#064e3b' } },
+        animation: { 'float': 'float 6s ease-in-out infinite', 'blob': 'blob 7s infinite' },
+        keyframes: {
+          float: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-20px)' } },
+          blob: { '0%': { transform: 'translate(0px, 0px) scale(1)' }, '33%': { transform: 'translate(30px, -50px) scale(1.1)' }, '66%': { transform: 'translate(-20px, 20px) scale(0.9)' }, '100%': { transform: 'translate(0px, 0px) scale(1)' } }
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  .mesh-bg { background-color: #f8fafc; background-image: radial-gradient(at 0% 0%, hsla(152,100%,84%,1) 0, transparent 50%), radial-gradient(at 50% 0%, hsla(210,100%,96%,1) 0, transparent 50%), radial-gradient(at 100% 0%, hsla(152,100%,84%,1) 0, transparent 50%); }
+  .text-gradient { background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+</style>
+</head>
+<body class="mesh-bg text-slate-800 overflow-x-hidden">
+
+<nav class="fixed w-full z-50 transition-all duration-300 backdrop-blur-md bg-white/70 border-b border-white/20">
+  <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+    <a href="#" class="text-2xl font-extrabold flex items-center gap-2 text-slate-900 tracking-tight">
+      <div class="w-10 h-10 bg-brand-500 rounded-xl flex items-center justify-center text-white shadow-lg shadow-brand-500/30"><i class="fas fa-leaf text-lg"></i></div>
+      EcoBank
+    </a>
+    <div class="hidden md:flex items-center gap-8 font-semibold text-slate-600">
+      <a href="#fitur" class="hover:text-brand-600 transition">Fitur</a>
+      <a href="#cara-kerja" class="hover:text-brand-600 transition">Cara Kerja</a>
+      <a href="login.html" class="bg-slate-900 hover:bg-slate-800 text-white px-6 py-2.5 rounded-full transition shadow-lg shadow-slate-900/20 flex items-center gap-2">Masuk <i class="fas fa-arrow-right text-sm"></i></a>
+    </div>
+    <a href="login.html" class="md:hidden bg-brand-500 hover:bg-brand-600 text-white px-4 py-2 rounded-full text-sm font-bold">Mulai</a>
+  </div>
+</nav>
+
+<div class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
+  <div class="absolute top-0 left-0 w-full h-full overflow-hidden -z-10">
+    <div class="absolute top-10 left-10 w-72 h-72 bg-brand-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
+    <div class="absolute top-10 right-10 w-72 h-72 bg-blue-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+  </div>
+  <div class="container mx-auto px-6 flex flex-col lg:flex-row items-center">
+    <div class="lg:w-1/2 mb-16 lg:mb-0 text-center lg:text-left z-10">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-100 text-brand-900 font-bold text-sm mb-6 border border-brand-500/20 shadow-sm"><span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span> Sistem Bank Sampah Terintegrasi</div>
+      <h1 class="text-5xl lg:text-7xl font-extrabold leading-tight mb-6 text-slate-900 tracking-tight">Ubah Sampah <br>Jadi <span class="text-gradient bg-gradient-to-r from-brand-500 to-emerald-400">Uang Tunai.</span></h1>
+      <p class="text-lg text-slate-500 mb-10 max-w-lg mx-auto lg:mx-0 leading-relaxed font-medium">Kelola setoran sampah, pantau hasil penimbangan, dan lihat saldo serta poin Anda dalam satu tempat. Praktis untuk warga, mudah dikelola petugas.</p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+        <a href="login.html" class="bg-brand-500 hover:bg-brand-600 text-white px-8 py-4 rounded-full font-bold text-lg transition-all duration-300 transform hover:-translate-y-1 shadow-xl shadow-brand-500/40 flex items-center justify-center gap-2">Mulai Sekarang <i class="fas fa-chevron-right text-sm"></i></a>
+        <a href="#fitur" class="bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-200 px-8 py-4 rounded-full font-bold text-lg transition-all duration-300 flex items-center justify-center">Pelajari Lebih Lanjut</a>
+      </div>
+    </div>
+    <div class="lg:w-1/2 relative z-10">
+      <div class="relative w-full max-w-lg mx-auto animate-float">
+        <div class="absolute inset-0 bg-gradient-to-tr from-brand-500 to-blue-500 rounded-[2.5rem] blur-2xl opacity-20 transform rotate-6"></div>
+        <div class="bg-white/80 backdrop-blur-xl border border-white p-6 rounded-[2.5rem] shadow-2xl relative">
+          <img src="https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?q=80&w=2070&auto=format&fit=crop" alt="Recycling" class="rounded-3xl object-cover h-80 w-full">
+          <div class="absolute -bottom-6 -left-6 bg-white p-4 rounded-2xl shadow-xl flex items-center gap-4 border border-slate-100">
+            <div class="w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-xl"><i class="fas fa-wallet"></i></div>
+            <div><p class="text-xs text-slate-500 font-bold">Saldo Masuk</p><p class="text-lg font-extrabold text-slate-900">+ Rp 45.000</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="border-y border-slate-200 bg-white/50 backdrop-blur-sm">
+  <div class="container mx-auto px-6 py-10 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+    <div><p class="text-2xl font-extrabold text-slate-900">Terjadwal</p><p class="text-slate-500 font-medium mt-1">Pilih waktu setoran</p></div>
+    <div><p class="text-2xl font-extrabold text-slate-900">Tercatat</p><p class="text-slate-500 font-medium mt-1">Lihat riwayat setoran</p></div>
+    <div><p class="text-2xl font-extrabold text-slate-900">Transparan</p><p class="text-slate-500 font-medium mt-1">Pantau saldo dan poin</p></div>
+    <div><p class="text-2xl font-extrabold text-slate-900">Terhubung</p><p class="text-slate-500 font-medium mt-1">Warga dan petugas</p></div>
+  </div>
+</div>
+
+<section id="fitur" class="py-24 bg-white">
+  <div class="container mx-auto px-6">
+    <div class="text-center mb-20">
+      <h2 class="text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">Dirancang untuk Kemudahan Anda</h2>
+      <p class="text-lg text-slate-500 max-w-2xl mx-auto">Sistem terintegrasi yang menghubungkan Masyarakat, Petugas, dan Admin dalam satu platform cerdas.</p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-8">
+      <div class="bg-slate-50 p-8 rounded-3xl border border-slate-100 hover:shadow-2xl hover:shadow-brand-500/10 hover:border-brand-500/30 transition-all duration-300 group">
+        <div class="w-16 h-16 bg-white text-brand-500 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm group-hover:scale-110 group-hover:bg-brand-500 group-hover:text-white transition-all duration-300"><i class="fas fa-money-bill-trend-up"></i></div>
+        <h3 class="text-xl font-bold mb-3 text-slate-900">Konversi Otomatis</h3>
+        <p class="text-slate-500 leading-relaxed font-medium">Sampah yang ditimbang langsung dikonversi menjadi saldo Rupiah dan Poin reward secara real-time.</p>
+      </div>
+      <div class="bg-slate-50 p-8 rounded-3xl border border-slate-100 hover:shadow-2xl hover:shadow-blue-500/10 hover:border-blue-500/30 transition-all duration-300 group">
+        <div class="w-16 h-16 bg-white text-blue-500 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm group-hover:scale-110 group-hover:bg-blue-500 group-hover:text-white transition-all duration-300"><i class="fas fa-calendar-check"></i></div>
+        <h3 class="text-xl font-bold mb-3 text-slate-900">Jadwal Fleksibel</h3>
+        <p class="text-slate-500 leading-relaxed font-medium">Pilih jadwal penyerahan sampah yang sesuai dengan waktu luang Anda. Petugas kami yang akan datang.</p>
+      </div>
+      <div class="bg-slate-50 p-8 rounded-3xl border border-slate-100 hover:shadow-2xl hover:shadow-yellow-500/10 hover:border-yellow-500/30 transition-all duration-300 group">
+        <div class="w-16 h-16 bg-white text-yellow-500 rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm group-hover:scale-110 group-hover:bg-yellow-500 group-hover:text-white transition-all duration-300"><i class="fas fa-gift"></i></div>
+        <h3 class="text-xl font-bold mb-3 text-slate-900">Katalog Hadiah</h3>
+        <p class="text-slate-500 leading-relaxed font-medium">Tukarkan poin Anda dengan berbagai hadiah menarik, mulai dari sembako, pulsa, hingga alat elektronik.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cara-kerja" class="py-24 bg-slate-900 text-white">
+  <div class="container mx-auto px-6">
+    <div class="text-center mb-20">
+      <h2 class="text-4xl font-extrabold mb-4 tracking-tight">Bagaimana Cara Kerjanya?</h2>
+      <p class="text-lg text-slate-400 max-w-2xl mx-auto">Hanya butuh 3 langkah mudah untuk mulai menghasilkan uang dari sampah Anda.</p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-12 relative">
+      <div class="text-center relative z-10">
+        <div class="w-20 h-20 mx-auto bg-brand-500 text-white rounded-full flex items-center justify-center text-3xl font-extrabold mb-6 shadow-lg shadow-brand-500/50 border-4 border-slate-900">1</div>
+        <h3 class="text-xl font-bold mb-2">Pilah Sampah</h3>
+        <p class="text-slate-400 font-medium">Pisahkan sampah plastik, kertas, dan logam di rumah Anda.</p>
+      </div>
+      <div class="text-center relative z-10">
+        <div class="w-20 h-20 mx-auto bg-brand-500 text-white rounded-full flex items-center justify-center text-3xl font-extrabold mb-6 shadow-lg shadow-brand-500/50 border-4 border-slate-900">2</div>
+        <h3 class="text-xl font-bold mb-2">Setor ke Petugas</h3>
+        <p class="text-slate-400 font-medium">Petugas kami akan datang sesuai jadwal untuk menimbang sampah Anda.</p>
+      </div>
+      <div class="text-center relative z-10">
+        <div class="w-20 h-20 mx-auto bg-brand-500 text-white rounded-full flex items-center justify-center text-3xl font-extrabold mb-6 shadow-lg shadow-brand-500/50 border-4 border-slate-900">3</div>
+        <h3 class="text-xl font-bold mb-2">Dapatkan Saldo</h3>
+        <p class="text-slate-400 font-medium">Saldo dan poin langsung masuk ke akun Anda secara otomatis.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-24 bg-white">
+  <div class="container mx-auto px-6">
+    <div class="text-center mb-16">
+      <h2 class="text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">Apa Kata Mereka?</h2>
+    </div>
+    <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+      <div class="bg-slate-50 p-8 rounded-3xl border border-slate-100">
+        <div class="flex text-yellow-400 mb-4"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+        <p class="text-slate-600 font-medium italic mb-6">"Awalnya cuma iseng kumpulin botol plastik. Ternyata setelah pakai EcoBank, sebulan bisa dapat tambahan Rp 150.000 buat jajan anak!"</p>
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 bg-brand-100 text-brand-700 rounded-full flex items-center justify-center font-bold text-xl">S</div>
+          <div><p class="font-bold text-slate-900">Ibu Siti</p><p class="text-sm text-slate-500">Ibu Rumah Tangga</p></div>
+        </div>
+      </div>
+      <div class="bg-slate-50 p-8 rounded-3xl border border-slate-100">
+        <div class="flex text-yellow-400 mb-4"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+        <p class="text-slate-600 font-medium italic mb-6">"Sistem penimbangannya transparan. Petugasnya ramah dan saldo langsung masuk ke dashboard. Sangat memudahkan!"</p>
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center font-bold text-xl">B</div>
+          <div><p class="font-bold text-slate-900">Bapak Budi</p><p class="text-sm text-slate-500">Karyawan Swasta</p></div>
+        </div>
+      </div>
+      <div class="bg-slate-50 p-8 rounded-3xl border border-slate-100">
+        <div class="flex text-yellow-400 mb-4"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+        <p class="text-slate-600 font-medium italic mb-6">"Sekarang saya bisa lihat jadwal dan status setoran tanpa harus bertanya satu per satu. Riwayatnya juga tersimpan rapi."</p>
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 bg-violet-100 text-violet-700 rounded-full flex items-center justify-center font-bold text-xl">R</div>
+          <div><p class="font-bold text-slate-900">Ibu Rina</p><p class="text-sm text-slate-500">Warga</p></div>
+        </div>
+      </div>
+      <div class="bg-slate-50 p-8 rounded-3xl border border-slate-100">
+        <div class="flex text-yellow-400 mb-4"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+        <p class="text-slate-600 font-medium italic mb-6">"Saya jadi lebih semangat memilah sampah karena hasil timbang dan poinnya tercatat. Proses setor juga lebih jelas."</p>
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 bg-orange-100 text-orange-700 rounded-full flex items-center justify-center font-bold text-xl">A</div>
+          <div><p class="font-bold text-slate-900">Pak Andi</p><p class="text-sm text-slate-500">Warga</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="bg-slate-900 text-slate-400 py-12 border-t border-slate-800">
+  <div class="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+    <div class="flex items-center gap-2 text-white font-bold text-xl"><i class="fas fa-leaf text-brand-500"></i> EcoBank</div>
+    <p class="text-sm font-medium">&copy; <span id="year"></span> EcoBank. Mengelola sampah dengan lebih mudah.</p>
+    <div class="flex gap-4">
+      <a href="#" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-brand-500 hover:text-white transition"><i class="fab fa-instagram"></i></a>
+      <a href="#" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-brand-500 hover:text-white transition"><i class="fab fa-twitter"></i></a>
+    </div>
+  </div>
+</footer>
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

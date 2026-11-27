@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoBank - Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+        colors: { brand: { 50: '#ecfdf5', 500: '#10b981', 600: '#059669', 900: '#064e3b' } }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+  .sidebar-item { transition: all 0.2s ease; border-left: 3px solid transparent; }
+  .sidebar-item:hover { background-color: rgba(255, 255, 255, 0.05); }
+  .sidebar-item.active { background-color: rgba(16, 185, 129, 0.1); border-left-color: #10b981; color: #10b981; }
+  .sidebar-item.active i { color: #10b981; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  
+  .layout-wrapper { display: flex; min-height: 100vh; width: 100%; overflow-x: hidden; }
+  .sidebar-container { width: 18rem; flex-shrink: 0; transition: width 0.3s ease; }
+  
+  @media (max-width: 1024px) {
+    .layout-wrapper { flex-direction: column; }
+    .sidebar-container { width: 100%; height: auto; position: relative; }
+    .sidebar-menu { display: flex; overflow-x: auto; flex-direction: row !important; }
+    .sidebar-item { border-left: none; border-bottom: 3px solid transparent; white-space: nowrap; }
+    .sidebar-item.active { border-left: none; border-bottom-color: #10b981; }
+  }
+</style>
+</head>
+<body class="text-slate-800">
+
+<div class="layout-wrapper">
+  <aside class="sidebar-container bg-slate-900 text-slate-300 flex flex-col shadow-2xl z-20">
+    <div class="h-20 flex items-center px-6 border-b border-slate-800/50 shrink-0">
+      <a href="#" class="text-xl font-extrabold flex items-center gap-3 text-white tracking-tight">
+        <div class="w-8 h-8 bg-brand-500 rounded-lg flex items-center justify-center text-white shadow-lg shadow-brand-500/20"><i class="fas fa-leaf text-xs"></i></div>
+        EcoBank
+      </a>
+    </div>
+    
+    <div class="p-4 mx-3 mt-4 bg-slate-800/50 rounded-xl border border-slate-700/50 flex items-center gap-3 shrink-0 hidden lg:flex">
+      <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-brand-400 to-emerald-600 flex items-center justify-center font-bold text-white shadow-inner" id="avatar-initial">U</div>
+      <div class="overflow-hidden">
+        <p class="font-bold text-white text-sm truncate" id="side-name">User</p>
+        <p class="text-[10px] text-brand-400 font-bold tracking-wider uppercase mt-0.5" id="side-role">Role</p>
+      </div>
+    </div>
+
+    <nav class="sidebar-menu flex-1 py-4 px-2 space-y-1 lg:space-y-1 lg:px-3 overflow-x-auto" id="sidebar-menu">
+    </nav>
+
+    <div class="p-4 border-t border-slate-800/50 shrink-0">
+      <button onclick="logout()" class="w-full bg-slate-800 hover:bg-red-500/20 text-slate-400 hover:text-red-400 py-2.5 rounded-lg font-bold transition-all duration-300 flex justify-center items-center gap-2 border border-slate-700/50 hover:border-red-500/30 text-sm">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </aside>
+
+  <main class="flex-1 flex flex-col min-w-0 bg-slate-50">
+    <header class="bg-white border-b border-slate-200 flex flex-wrap items-center justify-between px-4 lg:px-8 py-4 lg:py-5 sticky top-0 z-10 gap-4">
+      <div>
+        <h2 class="text-xl lg:text-2xl font-extrabold text-slate-900 tracking-tight" id="page-title">Dashboard</h2>
+        <p class="text-xs lg:text-sm text-slate-500 font-medium mt-1">Halo, <span id="top-name" class="text-brand-600 font-bold">User</span>!</p>
+      </div>
+      <div class="flex items-center gap-3 lg:gap-4">
+        <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-gradient-to-br from-slate-800 to-slate-900 text-white flex items-center justify-center font-bold text-xs lg:text-sm shadow-md" id="top-avatar">U</div>
+      </div>
+    </header>
+
+    <div class="flex-1 p-4 lg:p-8 overflow-x-hidden" id="content-area">
+    </div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+<script>
+checkAuth();
+const user = getUser();
+if (!user) logout();
+if (user && ['WARGA', 'WARGA/MASYARAKAT', 'NASABAH'].includes(String(user.role || '').trim().toUpperCase())) {
+  user.role = 'MASYARAKAT';
+  localStorage.setItem('user', JSON.stringify(user));
+}
+
+const initial = user.nama.charAt(0).toUpperCase();
+document.getElementById('avatar-initial').textContent = initial;
+document.getElementById('top-avatar').textContent = initial;
+document.getElementById('side-name').textContent = user.nama;
+document.getElementById('top-name').textContent = user.nama;
+document.getElementById('side-role').textContent = user.role;
+
+const routes = {
+  ADMIN: [
+    { id: 'admin-home', icon: 'fa-chart-pie', label: 'Ringkasan' },
+    { id: 'admin-kategori', icon: 'fa-boxes', label: 'Kategori Sampah' },
+    { id: 'admin-jadwal', icon: 'fa-calendar-alt', label: 'Kelola Jadwal' },
+    { id: 'admin-reward', icon: 'fa-gift', label: 'Katalog Hadiah' },
+    { id: 'admin-laporan', icon: 'fa-file-invoice-dollar', label: 'Laporan Transaksi' }
+  ],
+  PETUGAS: [
+    { id: 'petugas-timbang', icon: 'fa-weight', label: 'Penimbangan' },
+    { id: 'petugas-jadwal', icon: 'fa-calendar-check', label: 'Jadwal Tugas' },
+    { id: 'petugas-riwayat', icon: 'fa-history', label: 'Riwayat Timbang' }
+  ],
+  MASYARAKAT: [
+    { id: 'warga-home', icon: 'fa-home', label: 'Beranda' },
+    { id: 'warga-setor', icon: 'fa-recycle', label: 'Ajukan Setoran' },
+    { id: 'warga-tukar', icon: 'fa-gift', label: 'Tukar Poin' },
+    { id: 'warga-riwayat', icon: 'fa-history', label: 'Riwayat' }
+  ]
+};
+
+function renderSidebar() {
+  const menu = routes[user.role] || [];
+  document.getElementById('sidebar-menu').innerHTML = menu.map((m, i) => `
+    <a href="#" onclick="navigate('${m.id}', '${m.label}')" id="menu-${m.id}" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 font-semibold text-sm ${i === 0 ? 'active' : ''}">
+      <i class="fas ${m.icon} w-5 text-center text-base"></i> <span>${m.label}</span>
+    </a>
+  `).join('');
+  if(menu.length > 0) navigate(menu[0].id, menu[0].label);
+}
+
+function setActiveMenu(id) {
+  document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+  const active = document.getElementById('menu-' + id);
+  if(active) active.classList.add('active');
+}
+
+async function navigate(pageId, title) {
+  document.getElementById('page-title').textContent = title;
+  setActiveMenu(pageId);
+  const content = document.getElementById('content-area');
+  content.innerHTML = '<div class="flex justify-center items-center py-20"><i class="fas fa-circle-notch fa-spin text-4xl text-brand-500"></i></div>';
+  
+  try {
+    if (pageId === 'admin-home') await viewAdminHome(content);
+    else if (pageId === 'admin-kategori') await viewAdminKategori(content);
+    else if (pageId === 'admin-jadwal') await viewAdminJadwal(content);
+    else if (pageId === 'admin-reward') await viewAdminReward(content);
+    else if (pageId === 'admin-laporan') await viewAdminLaporan(content);
+    else if (pageId === 'petugas-timbang') await viewPetugasTimbang(content);
+    else if (pageId === 'petugas-jadwal') await viewPetugasJadwal(content);
+    else if (pageId === 'petugas-riwayat') await viewPetugasRiwayat(content);
+    else if (pageId === 'warga-home') await viewWargaHome(content);
+    else if (pageId === 'warga-setor') await viewWargaSetor(content);
+    else if (pageId === 'warga-tukar') await viewWargaTukar(content);
+    else if (pageId === 'warga-riwayat') await viewWargaRiwayat(content);
+  } catch (err) {
+    console.error("Gagal memuat:", err);
+    content.innerHTML = `<div class="mx-auto flex max-w-lg flex-col items-center justify-center rounded-3xl border border-slate-200 bg-white px-6 py-14 text-center shadow-sm"><div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 text-2xl"><i class="fas fa-triangle-exclamation"></i></div><h3 class="mt-5 text-xl font-extrabold text-slate-900">Data belum bisa dimuat</h3><p class="mt-2 text-sm leading-relaxed text-slate-500">Periksa koneksi dan server EcoBank, lalu coba lagi. Jika sesi memang berakhir, halaman akan meminta Anda masuk kembali.</p><button onclick="navigate('${pageId}', '${title}')" class="mt-6 rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white shadow-lg transition hover:bg-slate-800">Coba lagi</button></div>`;
+  }
+}
+
+async function viewAdminHome(el) {
+  const r = await apiFetch('/laporan.php?action=ringkasan');
+  el.innerHTML = `
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6 mb-8">
+      <div class="bg-white p-5 lg:p-6 rounded-2xl shadow-sm border border-slate-200/60 relative overflow-hidden group">
+        <div class="absolute -right-4 -top-4 w-24 h-24 bg-brand-50 rounded-full group-hover:scale-150 transition-transform duration-500"></div>
+        <div class="relative z-10">
+          <p class="text-slate-500 font-bold text-xs lg:text-sm mb-1">Total Warga Aktif</p>
+          <h3 class="text-3xl lg:text-4xl font-extrabold text-slate-900">${r.totalUser || 0}</h3>
+          <p class="text-xs text-brand-600 font-bold mt-3 flex items-center gap-1"><i class="fas fa-arrow-up"></i> Pengguna terdaftar</p>
+        </div>
+      </div>
+      <div class="bg-white p-5 lg:p-6 rounded-2xl shadow-sm border border-slate-200/60 relative overflow-hidden group">
+        <div class="absolute -right-4 -top-4 w-24 h-24 bg-blue-50 rounded-full group-hover:scale-150 transition-transform duration-500"></div>
+        <div class="relative z-10">
+          <p class="text-slate-500 font-bold text-xs lg:text-sm mb-1">Setoran Selesai</p>
+          <h3 class="text-3xl lg:text-4xl font-extrabold text-slate-900">${r.totalSetoran || 0}</h3>
+          <p class="text-xs text-blue-600 font-bold mt-3 flex items-center gap-1"><i class="fas fa-check-circle"></i> Transaksi sukses</p>
+        </div>
+      </div>
+      <div class="bg-white p-5 lg:p-6 rounded-2xl shadow-sm border border-slate-200/60 relative overflow-hidden group">
+        <div class="absolute -right-4 -top-4 w-24 h-24 bg-orange-50 rounded-full group-hover:scale-150 transition-transform duration-500"></div>
+        <div class="relative z-10">
+          <p class="text-slate-500 font-bold text-xs lg:text-sm mb-1">Total Sampah (kg)</p>
+          <h3 class="text-3xl lg:text-4xl font-extrabold text-slate-900">${parseFloat(r.totalBerat || 0).toFixed(1)}</h3>
+          <p class="text-xs text-orange-600 font-bold mt-3 flex items-center gap-1"><i class="fas fa-leaf"></i> Berhasil didaur ulang</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function viewAdminKategori(el) {
+  let data = await apiFetch('/kategori.php');
+  if (!Array.isArray(data)) data = [];
+  el.innerHTML = `
+    <div class="bg-white p-4 lg:p-6 rounded-2xl shadow-sm border border-slate-200/60 w-full">
+      <h3 class="font-extrabold text-lg lg:text-xl mb-4 text-slate-900">Manajemen Kategori</h3>
+      <div class="flex flex-col md:flex-row gap-3 mb-6 bg-slate-50 p-3 rounded-xl border border-slate-100">
+        <input id="kat-nama" placeholder="Nama Kategori (ex: Kaca)" class="border border-slate-200 p-2.5 rounded-lg flex-1 focus:ring-2 focus:ring-brand-500 outline-none font-medium text-sm transition">
+        <input id="kat-harga" type="number" placeholder="Harga/kg" class="border border-slate-200 p-2.5 rounded-lg w-full md:w-32 focus:ring-2 focus:ring-brand-500 outline-none font-medium text-sm transition">
+        <input id="kat-poin" type="number" placeholder="Poin/kg" class="border border-slate-200 p-2.5 rounded-lg w-full md:w-32 focus:ring-2 focus:ring-brand-500 outline-none font-medium text-sm transition">
+        <button onclick="tambahKategori()" class="bg-slate-900 text-white px-5 rounded-lg font-bold hover:bg-slate-800 transition shadow-lg shadow-slate-900/20 text-sm py-2.5">Tambah</button>
+      </div>
+      <div class="overflow-x-auto w-full">
+        <table class="w-full text-left border-collapse min-w-[500px]">
+          <thead><tr class="text-slate-400 text-xs border-b border-slate-200"><th class="p-3 font-bold uppercase tracking-wider">Nama</th><th class="p-3 font-bold uppercase tracking-wider">Harga/kg</th><th class="p-3 font-bold uppercase tracking-wider">Poin/kg</th><th class="p-3 font-bold uppercase tracking-wider">Aksi</th></tr></thead>
+          <tbody>
+            ${data.map(k => `<tr class="border-b border-slate-100 hover:bg-slate-50 transition">
+              <td class="p-3 font-bold text-slate-800 text-sm">${k.nama}</td>
+              <td class="p-3 text-slate-600 font-medium text-sm">${fmtRp(k.harga_per_kg)}</td>
+              <td class="p-3"><span class="bg-brand-50 text-brand-700 px-2 py-1 rounded-full font-bold text-xs">${k.poin_per_kg} pts</span></td>
+              <td class="p-3"><button onclick="hapusKategori(${k.id})" class="w-7 h-7 rounded-full bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition flex items-center justify-center"><i class="fas fa-trash-alt text-[10px]"></i></button></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+async function viewAdminJadwal(el) {
+  let data = await apiFetch('/jadwal.php');
+  if (!Array.isArray(data)) data = [];
+  el.innerHTML = `
+    <div class="bg-white p-4 lg:p-6 rounded-2xl shadow-sm border border-slate-200/60 w-full">
+      <h3 class="font-extrabold text-lg lg:text-xl mb-4 text-slate-900">Buat Jadwal Baru</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 mb-4 bg-slate-50 p-3 rounded-xl border border-slate-100">
+        <input id="jdw-tgl" type="date" class="border border-slate-200 p-2.5 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none font-medium text-sm">
+        <input id="jdw-lokasi" placeholder="Lokasi" class="border border-slate-200 p-2.5 rounded-lg lg:col-span-2 focus:ring-2 focus:ring-brand-500 outline-none font-medium text-sm">
+        <input id="jdw-mulai" type="time" class="border border-slate-200 p-2.5 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none font-medium text-sm">
+        <input id="jdw-selesai" type="time" class="border border-slate-200 p-2.5 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none font-medium text-sm">
+      </div>
+      <button onclick="tambahJadwal()" class="bg-slate-900 text-white px-5 py-2.5 rounded-lg font-bold mb-6 hover:bg-slate-800 transition shadow-lg shadow-slate-900/20 text-sm">Simpan Jadwal</button>
+      <div class="overflow-x-auto w-full">
+        <table class="w-full text-left border-collapse min-w-[500px]">
+          <thead><tr class="text-slate-400 text-xs border-b border-slate-200"><th class="p-3 font-bold uppercase tracking-wider">Tanggal</th><th class="p-3 font-bold uppercase tracking-wider">Waktu</th><th class="p-3 font-bold uppercase tracking-wider">Lokasi</th><th class="p-3 font-bold uppercase tracking-wider">Aksi</th></tr></thead>
+          <tbody>
+            ${data.map(j => `<tr class="border-b border-slate-100 hover:bg-slate-50 transition">
+              <td class="p-3 font-bold text-slate-800 text-sm">${fmtDate(j.tanggal)}</td>
+              <td class="p-3 text-slate-600 font-medium text-sm">${j.jam_mulai} - ${j.jam_selesai}</td>
+              <td class="p-3 text-slate-600 font-medium text-sm">${j.lokasi}</td>
+              <td class="p-3"><button onclick="hapusJadwal(${j.id})" class="w-7 h-7 rounded-full bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition flex items-center justify-center"><i class="fas fa-trash-alt text-[10px]"></i></button></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+async function viewAdminReward(el) {
+  let data = await apiFetch('/reward.php');
+  if (!Array.isArray(data)) data = [];
+  el.innerHTML = `
+    <div class="bg-white p-4 lg:p-6 rounded-2xl shadow-sm border border-slate-200/60 w-full">
+      <h3 class="font-extrabold text-lg lg:text-xl mb-4 text-slate-900">Manajemen Hadiah</h3>
+      <div class="flex flex-col md:flex-row gap-3 mb-6 bg-slate-50 p-3 rounded-xl border border-slate-100">
+        <input id="rwd-nama" placeholder="Nama Hadiah" class="border border-slate-200 p-2.5 rounded-lg flex-1 focus:ring-2 focus:ring-brand-500 outline-none font-medium text-sm">
+        <input id="rwd-poin" type="number" placeholder="Poin" class="border border-slate-200 p-2.5 rounded-lg w-full md:w-32 focus:ring-2 focus:ring-brand-500 outline-none font-medium text-sm">
+        <input id="rwd-stok" type="number" placeholder="Stok" class="border border-slate-200 p-2.5 rounded-lg w-full md:w-32 focus:ring-2 focus:ring-brand-500 outline-none font-medium text-sm">
+        <button onclick="tambahReward()" class="bg-slate-900 text-white px-5 rounded-lg font-bold hover:bg-slate-800 transition shadow-lg shadow-slate-900/20 text-sm py-2.5">Tambah</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
+        ${data.map(r => `
+          <div class="border border-slate-200 p-4 lg:p-6 rounded-xl hover:shadow-lg transition bg-white">
+            <div class="w-10 h-10 bg-yellow-50 text-yellow-500 rounded-lg flex items-center justify-center text-lg mb-3"><i class="fas fa-gift"></i></div>
+            <h4 class="font-bold text-base lg:text-lg text-slate-900 mb-1">${r.nama}</h4>
+            <p class="text-slate-500 text-xs lg:text-sm font-medium mb-3">Stok: ${r.stok}</p>
+            <div class="flex justify-between items-center border-t border-slate-100 pt-3 mt-auto">
+              <span class="font-extrabold text-yellow-600 bg-yellow-50 px-2 py-1 rounded-full text-xs">${r.poin} pts</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+async function viewAdminLaporan(el) {
+  let data = await apiFetch('/setoran.php');
+  if (!Array.isArray(data)) data = [];
+  el.innerHTML = `
+    <div class="bg-white p-4 lg:p-6 rounded-2xl shadow-sm border border-slate-200/60 w-full">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-3">
+        <div>
+          <h3 class="font-extrabold text-lg lg:text-xl text-slate-900">Semua Transaksi</h3>
+          <p class="text-slate-500 font-medium text-xs lg:text-sm mt-1">Data keseluruhan riwayat setoran sampah.</p>
+        </div>
+        <a href="${API}/laporan.php?action=export" target="_blank" class="bg-brand-500 text-white px-4 py-2 rounded-lg text-xs lg:text-sm font-bold shadow-lg shadow-brand-500/30 hover:bg-brand-600 transition flex items-center gap-2"><i class="fas fa-download"></i> Export CSV</a>
+      </div>
+      <div class="overflow-x-auto w-full">
+        <table class="w-full text-left border-collapse min-w-[600px]">
+          <thead><tr class="text-slate-400 text-xs border-b border-slate-200"><th class="p-3 font-bold uppercase tracking-wider">Tgl</th><th class="p-3 font-bold uppercase tracking-wider">Warga</th><th class="p-3 font-bold uppercase tracking-wider">Status</th><th class="p-3 font-bold uppercase tracking-wider">Berat</th><th class="p-3 font-bold uppercase tracking-wider">Saldo</th></tr></thead>
+          <tbody>
+            ${data.map(s => `<tr class="border-b border-slate-100 hover:bg-slate-50 transition">
+              <td class="p-3 text-slate-500 font-medium text-xs lg:text-sm">${fmtDate(s.created_at)}</td>
+              <td class="p-3 font-bold text-slate-800 text-sm">${s.user_nama}</td>
+              <td class="p-3"><span class="px-2 py-1 rounded-full text-[10px] lg:text-xs font-bold ${s.status === 'SELESAI' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}">${s.status}</span></td>
+              <td class="p-3 text-slate-600 font-medium text-xs lg:text-sm">${s.total_berat} kg</td>
+              <td class="p-3 font-extrabold text-brand-600 text-xs lg:text-sm">${fmtRp(s.total_rupiah)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+async function tambahKategori() {
+  await apiFetch('/kategori.php', { method: 'POST', body: JSON.stringify({ nama: document.getElementById('kat-nama').value, hargaPerKg: document.getElementById('kat-harga').value, poinPerKg: document.getElementById('kat-poin').value }) });
+  toast('Kategori ditambahkan'); navigate('admin-kategori', 'Kategori Sampah');
+}
+async function hapusKategori(id) {
+  if(confirm('Hapus kategori ini dari daftar aktif? Riwayat penimbangan lama tetap disimpan.')) {
+    const r = await apiFetch('/kategori.php?id='+id, { method: 'DELETE' });
+    if (r && r.ok) { toast('Kategori dihapus dari daftar aktif'); navigate('admin-kategori', 'Kategori Sampah'); }
+    else toast(r.error || 'Kategori gagal dihapus', 'error');
+  }
+}
+async function tambahJadwal() {
+  await apiFetch('/jadwal.php', { method: 'POST', body: JSON.stringify({ tanggal: document.getElementById('jdw-tgl').value, lokasi: document.getElementById('jdw-lokasi').value, jamMulai: document.getElementById('jdw-mulai').value, jamSelesai: document.getElementById('jdw-selesai').value }) });
+  toast('Jadwal dibuat'); navigate('admin-jadwal', 'Kelola Jadwal');
+}
+async function hapusJadwal(id) {
+  if(confirm('Hapus jadwal ini?')) { await apiFetch('/jadwal.php?id='+id, { method: 'DELETE' }); toast('Jadwal dihapus'); navigate('admin-jadwal', 'Kelola Jadwal'); }
+}
+async function tambahReward() {
+  await apiFetch('/reward.php', { method: 'POST', body: JSON.stringify({ nama: document.getElementById('rwd-nama').value, poin: document.getElementById('rwd-poin').value, stok: document.getElementById('rwd-stok').value }) });
+  toast('Hadiah ditambahkan'); navigate('admin-reward', 'Katalog Hadiah');
+}
+
+async function viewPetugasTimbang(el) {
+  let setoran = await apiFetch('/setoran.php');
+  if (!Array.isArray(setoran)) setoran = [];
+  let kategori = await apiFetch('/kategori.php');
+  if (!Array.isArray(kategori)) kategori = [];
+  
+  const pending = setoran.filter(s => s.status === 'MENUNGGU');
+  
+  if(pending.length === 0) {
+    el.innerHTML = '<div class="bg-white p-8 lg:p-12 rounded-2xl text-center shadow-sm border border-slate-200/60 max-w-xl mx-auto"><div class="w-16 h-16 lg:w-20 lg:h-20 bg-brand-50 text-brand-500 rounded-full flex items-center justify-center mx-auto mb-4 lg:mb-6 text-3xl lg:text-4xl"><i class="fas fa-check"></i></div><h3 class="text-xl lg:text-2xl font-extrabold text-slate-900 mb-2">Semua Beres!</h3><p class="text-slate-500 font-medium text-sm lg:text-base">Belum ada antrean setoran yang perlu ditimbang saat ini.</p></div>';
+    return;
+  }
+
+  el.innerHTML = pending.map(s => `
+    <div class="bg-white p-4 lg:p-6 rounded-2xl shadow-sm border border-slate-200/60 mb-4 max-w-3xl">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-slate-100 pb-4 mb-4 gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center font-bold text-slate-600 text-base">${s.user_nama.charAt(0)}</div>
+          <div>
+            <h3 class="font-extrabold text-base lg:text-lg text-slate-900">${s.user_nama}</h3>
+            <p class="text-xs font-medium text-slate-500 mt-0.5"><i class="far fa-clock mr-1"></i> Diajukan: ${fmtDate(s.created_at)}</p>
+          </div>
+        </div>
+        <span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-bold shadow-sm">MENUNGGU DITIMBANG</span>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 lg:gap-4 mb-5">
+        ${kategori.map(k => `
+          <div>
+            <label class="block text-xs lg:text-sm font-bold text-slate-700 mb-1 lg:mb-2">${k.nama} (kg)</label>
+            <input type="number" step="0.1" min="0" id="berat-${s.id}-${k.id}" placeholder="0.0" class="w-full border border-slate-200 p-2 lg:p-3 rounded-lg bg-slate-50 focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition font-medium text-sm lg:text-base">
+          </div>
+        `).join('')}
+      </div>
+      <button onclick="prosesTimbang(${s.id})" class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 rounded-lg font-bold shadow-lg shadow-slate-900/20 transition-all transform hover:-translate-y-0.5 flex items-center gap-2 text-sm lg:text-base"><i class="fas fa-calculator"></i> Hitung & Selesaikan</button>
+    </div>
+  `).join('');
+}
+
+async function viewPetugasJadwal(el) {
+  let data = await apiFetch('/jadwal.php');
+  if (!Array.isArray(data)) data = [];
+  el.innerHTML = `
+    <div class="w-full max-w-3xl">
+      <div class="grid gap-3 lg:gap-4">
+        ${data.map(j => `
+          <div class="bg-white border border-slate-200 p-4 lg:p-5 rounded-xl flex items-center gap-4 lg:gap-5 hover:shadow-md transition">
+            <div class="w-12 h-12 lg:w-14 lg:h-14 bg-blue-50 text-blue-500 rounded-lg flex flex-col items-center justify-center font-bold shrink-0">
+              <span class="text-[10px] uppercase">${new Date(j.tanggal).toLocaleDateString('id-ID', { month: 'short' })}</span>
+              <span class="text-base lg:text-xl">${new Date(j.tanggal).getDate()}</span>
+            </div>
+            <div>
+              <h4 class="font-extrabold text-base lg:text-lg text-slate-900">${j.lokasi}</h4>
+              <p class="text-slate-500 font-medium text-xs lg:text-sm mt-0.5"><i class="far fa-clock mr-1"></i> ${j.jam_mulai} - ${j.jam_selesai}</p>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+async function viewPetugasRiwayat(el) {
+  let data = await apiFetch('/setoran.php');
+  if (!Array.isArray(data)) data = [];
+  data = data.filter(s => s.status === 'SELESAI');
+  
+  el.innerHTML = `
+    <div class="bg-white p-4 lg:p-6 rounded-2xl shadow-sm border border-slate-200/60 w-full">
+      <h3 class="font-extrabold text-lg lg:text-xl mb-4 text-slate-900">Riwayat Penimbangan Anda</h3>
+      <div class="overflow-x-auto w-full">
+        <table class="w-full text-left border-collapse min-w-[500px]">
+          <thead><tr class="text-slate-400 text-xs border-b border-slate-200"><th class="p-3 font-bold uppercase tracking-wider">Tgl Selesai</th><th class="p-3 font-bold uppercase tracking-wider">Warga</th><th class="p-3 font-bold uppercase tracking-wider">Total Berat</th><th class="p-3 font-bold uppercase tracking-wider">Poin</th></tr></thead>
+          <tbody>
+            ${data.map(s => `<tr class="border-b border-slate-100 hover:bg-slate-50 transition"><td class="p-3 text-slate-500 font-medium text-xs lg:text-sm">${fmtDate(s.selesai_at)}</td><td class="p-3 font-bold text-slate-800 text-sm">${s.user_nama}</td><td class="p-3 text-slate-600 font-medium text-xs lg:text-sm">${s.total_berat} kg</td><td class="p-3"><span class="bg-brand-50 text-brand-700 px-2 py-1 rounded-full font-bold text-xs">${s.total_poin} pts</span></td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+async function prosesTimbang(id) {
+  let kategori = await apiFetch('/kategori.php');
+  if (!Array.isArray(kategori)) kategori = [];
+  const items = [];
+  kategori.forEach(k => {
+    const val = parseFloat(document.getElementById(`berat-${id}-${k.id}`).value);
+    if(val > 0) items.push({ kategoriId: k.id, berat: val });
+  });
+  if(items.length === 0) return toast('Masukkan minimal 1 berat', 'error');
+  
+  if(!confirm('Selesaikan penimbangan ini? Saldo warga akan otomatis bertambah.')) return;
+  const r = await apiFetch('/timbang.php', { method: 'POST', body: JSON.stringify({ setoranId: id, items }) });
+  if(r.status === 'SELESAI') { toast('Timbangan disimpan!'); navigate('petugas-timbang', 'Penimbangan'); }
+  else toast(r.error || 'Gagal', 'error');
+}
+
+async function viewWargaHome(el) {
+  let setoran = await apiFetch('/setoran.php');
+  if (!Array.isArray(setoran)) setoran = [];
+  const selesai = setoran.filter(s => s.status === 'SELESAI');
+  const totalKg = selesai.reduce((a,s) => a + parseFloat(s.total_berat || 0), 0);
+  const menunggu = setoran.filter(s => s.status === 'MENUNGGU').length;
+  const terbaru = setoran.slice(0, 3);
+  el.innerHTML = `
+    <div class="max-w-6xl mx-auto w-full space-y-6 lg:space-y-8">
+      <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-500 p-6 sm:p-8 lg:p-10 text-white shadow-xl shadow-emerald-900/10">
+        <div class="absolute -right-10 -top-16 h-64 w-64 rounded-full border-[32px] border-white/10"></div>
+        <div class="absolute right-20 -bottom-24 h-56 w-56 rounded-full bg-lime-300/20 blur-2xl"></div>
+        <div class="relative z-10 max-w-2xl">
+          <span class="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold tracking-wide"><i class="fas fa-leaf"></i> AKUN WARGA</span>
+          <h2 class="mt-5 text-3xl sm:text-4xl font-extrabold tracking-tight">Halo, ${user.nama}!</h2>
+          <p class="mt-2 max-w-lg text-sm sm:text-base leading-relaxed text-emerald-50">Sampah terpilah punya nilai. Ajukan setoran, pantau hasilnya di sini.</p>
+          <button onclick="navigate('warga-setor', 'Ajukan Setoran')" class="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-emerald-800 shadow-lg transition hover:-translate-y-0.5 hover:bg-emerald-50"><i class="fas fa-plus"></i> Ajukan Setoran</button>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div class="flex items-center justify-between"><span class="text-sm font-semibold text-slate-500">Saldo</span><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"><i class="fas fa-wallet"></i></span></div><p class="mt-4 text-2xl font-extrabold text-slate-900">${fmtRp(user.saldo)}</p><p class="mt-1 text-xs text-slate-500">Dari setoran yang selesai</p></div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div class="flex items-center justify-between"><span class="text-sm font-semibold text-slate-500">Poin</span><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600"><i class="fas fa-star"></i></span></div><p class="mt-4 text-2xl font-extrabold text-slate-900">${Number(user.poin || 0).toLocaleString('id-ID')} <span class="text-sm font-bold text-slate-400">pts</span></p><button onclick="navigate('warga-tukar', 'Tukar Poin')" class="mt-1 text-xs font-bold text-emerald-700 hover:text-emerald-800">Lihat hadiah <i class="fas fa-arrow-right ml-1"></i></button></div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div class="flex items-center justify-between"><span class="text-sm font-semibold text-slate-500">Sampah tertimbang</span><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-600"><i class="fas fa-weight-hanging"></i></span></div><p class="mt-4 text-2xl font-extrabold text-slate-900">${totalKg.toFixed(1)} <span class="text-sm font-bold text-slate-400">kg</span></p><p class="mt-1 text-xs text-slate-500">${selesai.length} setoran selesai</p></div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div class="flex items-center justify-between"><span class="text-sm font-semibold text-slate-500">Menunggu diproses</span><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600"><i class="fas fa-clock"></i></span></div><p class="mt-4 text-2xl font-extrabold text-slate-900">${menunggu}</p><p class="mt-1 text-xs text-slate-500">Pengajuan setoran aktif</p></div>
+      </section>
+
+      <section class="grid lg:grid-cols-[1.4fr_1fr] gap-6">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
+          <div class="mb-5 flex items-center justify-between"><div><h3 class="text-lg font-extrabold text-slate-900">Setoran terbaru</h3><p class="mt-1 text-sm text-slate-500">Pantau perkembangan pengajuan Anda.</p></div><button onclick="navigate('warga-riwayat', 'Riwayat')" class="text-sm font-bold text-emerald-700 hover:text-emerald-800">Semua riwayat <i class="fas fa-arrow-right ml-1"></i></button></div>
+          <div class="space-y-3">${terbaru.length ? terbaru.map(s => `<div class="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-4"><div class="flex min-w-0 items-center gap-3"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm"><i class="fas fa-recycle"></i></span><div class="min-w-0"><p class="truncate text-sm font-bold text-slate-800">${s.lokasi || 'Setoran sampah'}</p><p class="mt-1 text-xs text-slate-500">${fmtDate(s.created_at)}</p></div></div><span class="shrink-0 rounded-full px-3 py-1 text-[11px] font-extrabold ${s.status === 'SELESAI' ? 'bg-emerald-100 text-emerald-700' : s.status === 'DIBATALKAN' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'}">${s.status}</span></div>`).join('') : '<div class="rounded-xl border border-dashed border-slate-200 py-9 text-center"><span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600"><i class="fas fa-recycle"></i></span><p class="mt-3 text-sm font-bold text-slate-700">Belum ada setoran</p><p class="mt-1 text-xs text-slate-500">Ajukan setoran pertama Anda untuk mulai.</p></div>'}</div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
+          <h3 class="text-lg font-extrabold text-slate-900">Mulai dari sini</h3><p class="mt-1 text-sm text-slate-500">Tiga langkah sederhana untuk menyetor.</p>
+          <div class="mt-5 space-y-4"><div class="flex gap-3"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-sm font-extrabold text-emerald-700">1</span><div><p class="text-sm font-bold text-slate-800">Pilah sampah</p><p class="mt-0.5 text-xs leading-relaxed text-slate-500">Pisahkan bahan yang bisa didaur ulang.</p></div></div><div class="flex gap-3"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-sm font-extrabold text-emerald-700">2</span><div><p class="text-sm font-bold text-slate-800">Pilih jadwal</p><p class="mt-0.5 text-xs leading-relaxed text-slate-500">Ajukan setoran pada jadwal yang tersedia.</p></div></div><div class="flex gap-3"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-sm font-extrabold text-emerald-700">3</span><div><p class="text-sm font-bold text-slate-800">Pantau hasilnya</p><p class="mt-0.5 text-xs leading-relaxed text-slate-500">Saldo dan poin tercatat setelah penimbangan.</p></div></div></div>
+          <button onclick="navigate('warga-setor', 'Ajukan Setoran')" class="mt-6 w-full rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-extrabold text-emerald-800 transition hover:bg-emerald-100">Pilih jadwal setoran <i class="fas fa-arrow-right ml-1"></i></button>
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+async function viewWargaSetor(el) {
+  let jadwal = await apiFetch('/jadwal.php');
+  if (!Array.isArray(jadwal)) jadwal = [];
+
+  el.innerHTML = `
+    <div class="max-w-2xl mx-auto w-full bg-white p-5 lg:p-8 rounded-2xl lg:rounded-[2rem] shadow-sm border border-slate-200">
+      <h3 class="font-extrabold text-lg lg:text-2xl mb-1 lg:mb-2 text-slate-900">Pilih Jadwal Setoran</h3>
+      <p class="text-slate-500 font-medium text-xs lg:text-sm mb-5 lg:mb-6">Pilih jadwal penyerahan. Setelah diajukan, petugas akan menimbang dan mencatat berat sampah Anda.</p>
+      
+      ${jadwal.length === 0 ? `
+        <div class="p-4 bg-red-50 text-red-600 rounded-xl font-bold border border-red-100 text-sm flex items-center gap-3">
+          <i class="fas fa-info-circle text-lg"></i> Belum ada jadwal yang dibuka oleh admin.
+        </div>
+      ` : `
+        <div class="space-y-3 mb-6 lg:mb-8">
+          ${jadwal.map((j, index) => `
+            <label class="block cursor-pointer group">
+              <input type="radio" name="jadwalRadio" value="${j.id}" class="peer sr-only" ${index === 0 ? 'checked' : ''}>
+              
+              <div class="p-4 border-2 border-slate-200 rounded-xl lg:rounded-2xl bg-white peer-checked:border-brand-500 peer-checked:bg-brand-50/30 hover:border-brand-300 transition-all duration-200 flex items-start gap-4">
+                <div class="w-12 h-12 bg-slate-100 text-slate-500 rounded-lg flex flex-col items-center justify-center font-bold shrink-0 peer-checked:bg-brand-500 peer-checked:text-white transition-colors">
+                  <span class="text-[10px] uppercase leading-none">${new Date(j.tanggal).toLocaleDateString('id-ID', { month: 'short' })}</span>
+                  <span class="text-lg leading-none">${new Date(j.tanggal).getDate()}</span>
+                </div>
+                
+                <div class="flex-1 min-w-0">
+                  <h4 class="font-bold text-slate-900 text-sm lg:text-base truncate">${j.lokasi}</h4>
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-xs lg:text-sm text-slate-500 font-medium">
+                    <span class="flex items-center gap-1.5"><i class="far fa-clock text-brand-500"></i> ${j.jam_mulai} - ${j.jam_selesai}</span>
+                  </div>
+                </div>
+
+                <div class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center peer-checked:border-brand-500 peer-checked:bg-brand-500 transition-colors shrink-0 mt-1">
+                  <i class="fas fa-check text-white text-xs opacity-0 peer-checked:opacity-100 transition-opacity"></i>
+                </div>
+              </div>
+            </label>
+          `).join('')}
+        </div>
+
+        <button onclick="ajukanSetoran()" class="w-full bg-brand-500 hover:bg-brand-600 text-white py-3.5 lg:py-4 rounded-xl font-bold shadow-lg shadow-brand-500/30 transition-all transform hover:-translate-y-0.5 text-base lg:text-lg flex justify-center items-center gap-2">
+          <i class="fas fa-paper-plane"></i> Ajukan Setoran
+        </button>
+      `}
+    </div>
+  `;
+}
+
+async function viewWargaTukar(el) {
+  let rewards = await apiFetch('/reward.php');
+  if (!Array.isArray(rewards)) rewards = [];
+  el.innerHTML = `
+    <div class="max-w-5xl mx-auto w-full">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
+        ${rewards.map(r => `
+          <div class="bg-white p-5 lg:p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col h-full hover:shadow-xl transition group">
+            <div class="w-12 h-12 lg:w-14 lg:h-14 bg-yellow-50 text-yellow-500 rounded-xl flex items-center justify-center text-xl lg:text-2xl mb-4 lg:mb-5 group-hover:scale-110 transition"><i class="fas fa-gift"></i></div>
+            <h3 class="font-extrabold text-base lg:text-lg text-slate-900 mb-1">${r.nama}</h3>
+            <p class="text-xs lg:text-sm text-slate-500 font-medium mb-4 flex-1">Sisa Stok: ${r.stok}</p>
+            <div class="flex items-center justify-between border-t border-slate-100 pt-4 mt-auto">
+              <span class="font-extrabold text-yellow-600 bg-yellow-50 px-3 py-1 rounded-full text-xs lg:text-sm">${r.poin} pts</span>
+              <button onclick="tukarPoin(${r.id})" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-xs lg:text-sm font-bold transition shadow-lg shadow-slate-900/20">Tukar</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+async function viewWargaRiwayat(el) {
+  let setoran = await apiFetch('/setoran.php');
+  if (!Array.isArray(setoran)) setoran = [];
+  let penukaran = await apiFetch('/penukaran.php');
+  if (!Array.isArray(penukaran)) penukaran = [];
+  
+  el.innerHTML = `
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
+      <div class="bg-white p-5 lg:p-8 rounded-2xl lg:rounded-[2rem] shadow-sm border border-slate-200">
+        <h3 class="font-extrabold text-lg lg:text-xl mb-4 lg:mb-6 text-slate-900 flex items-center gap-2 lg:gap-3"><div class="w-8 h-8 lg:w-10 lg:h-10 bg-brand-50 text-brand-500 rounded-lg lg:rounded-xl flex items-center justify-center text-sm lg:text-base"><i class="fas fa-recycle"></i></div> Riwayat Setoran</h3>
+        <div class="space-y-2 lg:space-y-3">
+          ${setoran.length === 0 ? '<p class="text-slate-500 font-medium text-sm">Belum ada data.</p>' : setoran.map(s => `
+            <div class="border border-slate-100 p-3 lg:p-4 rounded-xl lg:rounded-2xl flex justify-between items-center hover:bg-slate-50 transition">
+              <div>
+                <p class="font-bold text-slate-800 text-xs lg:text-sm">${fmtDate(s.created_at)}</p>
+                <p class="text-[10px] lg:text-xs text-slate-500 font-medium mt-0.5">${s.total_berat} kg</p>
+              </div>
+              <div class="text-right">
+                <span class="text-[10px] lg:text-xs font-bold px-2 py-1 rounded-full ${s.status === 'SELESAI' ? 'bg-green-100 text-green-700' : s.status === 'DIBATALKAN' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'}">${s.status}</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      <div class="bg-white p-5 lg:p-8 rounded-2xl lg:rounded-[2rem] shadow-sm border border-slate-200">
+        <h3 class="font-extrabold text-lg lg:text-xl mb-4 lg:mb-6 text-slate-900 flex items-center gap-2 lg:gap-3"><div class="w-8 h-8 lg:w-10 lg:h-10 bg-yellow-50 text-yellow-500 rounded-lg lg:rounded-xl flex items-center justify-center text-sm lg:text-base"><i class="fas fa-gift"></i></div> Riwayat Penukaran</h3>
+        <div class="space-y-2 lg:space-y-3">
+          ${penukaran.length === 0 ? '<p class="text-slate-500 font-medium text-sm">Belum ada data.</p>' : penukaran.map(p => `
+            <div class="border border-slate-100 p-3 lg:p-4 rounded-xl lg:rounded-2xl hover:bg-slate-50 transition">
+              <p class="font-bold text-slate-800 text-xs lg:text-sm">${p.reward_nama}</p>
+              <p class="text-[10px] lg:text-xs text-slate-500 font-medium mt-0.5">${fmtDate(p.created_at)} • <span class="text-red-500 font-bold">-${p.reward_poin} pts</span></p>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function ajukanSetoran() {
+  const selected = document.querySelector('input[name="jadwalRadio"]:checked');
+  
+  if (!selected) {
+    toast('Silakan pilih jadwal terlebih dahulu', 'error');
+    return;
+  }
+
+  const id = selected.value;
+  
+  const btn = event.target.closest('button');
+  const originalText = btn.innerHTML;
+  btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Memproses...';
+  btn.disabled = true;
+
+  const r = await apiFetch('/setoran.php', { method: 'POST', body: JSON.stringify({ jadwalId: id }) });
+  
+  if(r && r.id) { 
+    toast('Setoran berhasil diajukan!'); 
+    navigate('warga-riwayat', 'Riwayat'); 
+  } else {
+    toast(r.error || 'Gagal mengajukan', 'error');
+    btn.innerHTML = originalText;
+    btn.disabled = false;
+  }
+}
+
+renderSidebar();
+</script>
+</body>
+</html>
